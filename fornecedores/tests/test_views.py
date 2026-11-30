@@ -9,7 +9,7 @@ class FornecedoresSemLoginTests(TestCase):
     """Nenhuma página do módulo abre sem autenticação."""
 
     def test_paginas_redirecionam_para_o_login(self):
-        fornecedor = Fornecedor.objects.create(razao_social='Moinho', cnpj='11222333000144')
+        fornecedor = Fornecedor.objects.create(razao_social='Moinho', cnpj='11222333000181')
         urls = [
             reverse('fornecedores_lista'),
             reverse('fornecedores_criar'),
@@ -32,7 +32,7 @@ class FornecedoresViewsTests(TestCase):
         self.fornecedor = Fornecedor.objects.create(
             razao_social='Moinho Serra Azul Ltda',
             nome_fantasia='Farinhas Serra Azul',
-            cnpj='11222333000144',
+            cnpj='11222333000181',
             contato='Roberto',
         )
 
@@ -48,7 +48,7 @@ class FornecedoresViewsTests(TestCase):
         self.assertTemplateUsed(resposta, 'fornecedores/lista.html')
         self.assertContains(resposta, 'Moinho Serra Azul Ltda')
         self.assertContains(resposta, 'Farinhas Serra Azul')
-        self.assertContains(resposta, '11.222.333/0001-44')
+        self.assertContains(resposta, '11.222.333/0001-81')
 
     def test_lista_vazia_mostra_aviso(self):
         Fornecedor.objects.all().delete()
@@ -56,13 +56,13 @@ class FornecedoresViewsTests(TestCase):
         self.assertContains(resposta, 'Nenhum fornecedor cadastrado ainda.')
 
     def test_busca_por_nome(self):
-        Fornecedor.objects.create(razao_social='Embalagens Bom Pão', cnpj='22333444000155')
+        Fornecedor.objects.create(razao_social='Embalagens Bom Pão', cnpj='22333444000181')
         resposta = self.client.get(reverse('fornecedores_lista'), {'q': 'embalagens'})
         self.assertContains(resposta, 'Embalagens Bom Pão')
         self.assertNotContains(resposta, 'Moinho Serra Azul Ltda')
 
     def test_busca_por_cnpj_com_pontuacao(self):
-        Fornecedor.objects.create(razao_social='Embalagens Bom Pão', cnpj='22333444000155')
+        Fornecedor.objects.create(razao_social='Embalagens Bom Pão', cnpj='22333444000181')
         resposta = self.client.get(reverse('fornecedores_lista'), {'q': '11.222.333'})
         self.assertContains(resposta, 'Moinho Serra Azul Ltda')
         self.assertNotContains(resposta, 'Embalagens Bom Pão')
@@ -84,11 +84,11 @@ class FornecedoresViewsTests(TestCase):
     def test_cadastro_cria_fornecedor_e_volta_para_a_lista(self):
         resposta = self.client.post(reverse('fornecedores_criar'), {
             'razao_social': 'Embalagens Bom Pão Ltda',
-            'cnpj': '22.333.444/0001-55',
+            'cnpj': '22.333.444/0001-81',
         }, follow=True)
         self.assertRedirects(resposta, reverse('fornecedores_lista'))
         fornecedor = Fornecedor.objects.get(razao_social='Embalagens Bom Pão Ltda')
-        self.assertEqual(fornecedor.cnpj, '22333444000155')
+        self.assertEqual(fornecedor.cnpj, '22333444000181')
         self.assertContains(resposta, 'Fornecedor cadastrado com sucesso.')
 
     def test_cadastro_com_cnpj_invalido_mostra_erro_e_nao_salva(self):
@@ -103,12 +103,12 @@ class FornecedoresViewsTests(TestCase):
     def test_edicao_abre_com_cnpj_formatado(self):
         resposta = self.client.get(reverse('fornecedores_editar', args=[self.fornecedor.pk]))
         self.assertContains(resposta, 'Editar fornecedor')
-        self.assertContains(resposta, 'value="11.222.333/0001-44"')
+        self.assertContains(resposta, 'value="11.222.333/0001-81"')
 
     def test_edicao_altera_o_fornecedor(self):
         resposta = self.client.post(reverse('fornecedores_editar', args=[self.fornecedor.pk]), {
             'razao_social': 'Moinho Serra Azul Ltda',
-            'cnpj': '11.222.333/0001-44',
+            'cnpj': '11.222.333/0001-81',
             'contato': 'Ana Paula',
         }, follow=True)
         self.assertRedirects(resposta, reverse('fornecedores_lista'))
