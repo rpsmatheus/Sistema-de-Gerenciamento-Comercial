@@ -1,6 +1,8 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import TemplateView
 
+from . import indicadores
+
 # Módulos do sistema exibidos no dashboard.
 # Quando um módulo for implementado, troque "disponivel" para True
 # e preencha "url_name" com o nome da rota de listagem dele.
@@ -58,7 +60,7 @@ MODULOS = [
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
-    """Página inicial do sistema, com atalhos para os módulos.
+    """Página inicial do sistema, com os indicadores e os atalhos para os módulos.
 
     O LoginRequiredMixin redireciona para a tela de login quem não
     estiver autenticado. Use o mesmo mixin em todas as views internas.
@@ -69,4 +71,5 @@ class DashboardView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['modulos'] = MODULOS
+        context['indicadores'] = indicadores.resumo()
         return context
