@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load core_tags %}
 
 {% block titulo %}Dashboard{% endblock %}
 
@@ -8,7 +9,45 @@
         Visão geral do sistema. Escolha um módulo para começar.
     </p>
 
-    <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {# Indicadores calculados pelo banco a cada acesso (core/indicadores.py). #}
+    {% with fat=indicadores.faturamento est=indicadores.estoque man=indicadores.manutencoes func=indicadores.funcionarios %}
+        <section class="cartoes-totais mt-6" aria-label="Indicadores">
+            <a href="{% url 'faturamento_lista' %}?de={{ fat.de|date:'Y-m-d' }}&amp;ate={{ fat.ate|date:'Y-m-d' }}"
+               class="cartao-total cartao-indicador">
+                <span class="rotulo">Faturamento do mês</span>
+                <span class="valor">{{ fat.total|moeda }}</span>
+                <span class="texto-secundario">
+                    {{ fat.quantidade }} lançamento{{ fat.quantidade|pluralize:"s" }} · mês passado {{ fat.total_mes_passado|moeda }}
+                </span>
+            </a>
+
+            <a href="{% url 'estoque_lista' %}?baixo=1"
+               class="cartao-total cartao-indicador{% if est.baixo %} cartao-alerta{% endif %}">
+                <span class="rotulo">Estoque baixo</span>
+                <span class="valor">{{ est.baixo }} ite{{ est.baixo|pluralize:"m,ns" }}</span>
+                <span class="texto-secundario">de {{ est.total }} cadastrado{{ est.total|pluralize:"s" }}, no mínimo ou abaixo</span>
+            </a>
+
+            <a href="{% url 'manutencao_lista' %}?status=aberta"
+               class="cartao-total cartao-indicador{% if man.em_aberto %} cartao-alerta{% endif %}">
+                <span class="rotulo">Manutenções em aberto</span>
+                <span class="valor">{{ man.em_aberto }}</span>
+                <span class="texto-secundario">
+                    {{ man.pendentes }} pendente{{ man.pendentes|pluralize:"s" }} · {{ man.em_andamento }} em andamento
+                </span>
+            </a>
+
+            <a href="{% url 'funcionarios_lista' %}?situacao=ativo" class="cartao-total cartao-indicador">
+                <span class="rotulo">Funcionários ativos</span>
+                <span class="valor">{{ func.ativos }}</span>
+                <span class="texto-secundario">em {{ func.unidades }} unidade{{ func.unidades|pluralize:"s" }}</span>
+            </a>
+        </section>
+    {% endwith %}
+
+    <h2 class="mt-10 text-lg font-semibold text-stone-900">Módulos</h2>
+
+    <section class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {% for modulo in modulos %}
             <article class="cartao-modulo">
                 <div class="flex items-start justify-between gap-2">

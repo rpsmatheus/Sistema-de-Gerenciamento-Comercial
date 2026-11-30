@@ -345,3 +345,28 @@
     text-align: right;
     white-space: nowrap;
 }
+
+/* ------------------------------------------------------------------ */
+/* Indicadores do dashboard (Sprint 6)                                 */
+/* ------------------------------------------------------------------ */
+
+/* Os cartões de indicador são links para a listagem já filtrada. */
+.cartao-indicador {
+    display: block;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.cartao-indicador:hover {
+    border-color: #d97706;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Indicador que pede atenção: estoque baixo ou manutenção em aberto. */
+.cartao-alerta {
+    border-left: 4px solid #d97706;
+}
+
+.cartao-alerta .valor {
+    color: #b45309;
+}
