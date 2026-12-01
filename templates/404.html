@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Página não encontrada{% endblock %}
+
+{% block conteudo %}
+    {# Mostrada pelo Django quando a rota não existe ou o registro não foi encontrado. #}
+    <section class="mx-auto max-w-lg py-12 text-center">
+        <p class="text-5xl font-bold text-amber-700">404</p>
+        <h1 class="mt-4 text-2xl font-bold text-stone-900">Página não encontrada</h1>
+        <p class="mt-2 text-stone-600">
+            O endereço não existe ou o registro foi removido.
+            Confira o link ou volte para o início.
+        </p>
+        <a href="{% url 'dashboard' %}" class="botao botao-primario mt-6 inline-block">
+            Voltar para o dashboard
+        </a>
+    </section>
+{% endblock %}

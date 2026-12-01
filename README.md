@@ -1,327 +1,447 @@
 # 🍞 Sistema de Gerenciamento Comercial e Produtivo
 
-Sistema web para o gerenciamento comercial e produtivo de uma empresa de **pães artesanais**, desenvolvido em **Django** como projeto da disciplina de Programação Web (UFOP).
+Sistema web para o gerenciamento comercial e produtivo de uma empresa de **pães artesanais**, desenvolvido em **Django** e **PostgreSQL** como projeto da disciplina de Programação Web (UFOP).
 
-> A ideia nasceu na disciplina de Engenharia de Software II. Nesta versão o sistema está sendo **reconstruído do zero**, com escopo revisado e usando as tecnologias vistas em Programação Web.
+Ao fim da Sprint 6, **os sete módulos planejados estão prontos**: unidades, clientes, fornecedores, funcionários, estoque, faturamento e manutenção. Todos têm listagem com busca e filtros, cadastro, edição e exclusão. O dashboard mostra os indicadores do mês e o que precisa de atenção, e o sistema é coberto por **304 testes automatizados**.
+
+> A ideia nasceu na disciplina de Engenharia de Software II. Nesta versão o sistema foi **reconstruído do zero**, com escopo revisado e usando as tecnologias vistas em Programação Web.
+
+🔗 **Quadro Kanban:** (https://github.com/users/rpsmatheus/projects/3/views/1)
 
 ---
 
 ## Sumário
 
-1. [Ideia geral do sistema](#1-ideia-geral-do-sistema)
-2. [Tecnologias](#2-tecnologias)
-3. [Páginas e rotas](#3-páginas-e-rotas)
-4. [Arquitetura do projeto](#4-arquitetura-do-projeto)
-5. [Modelo de dados](#5-modelo-de-dados)
-6. [Organização do GitHub](#6-organização-do-github)
-7. [Cronograma](#7-cronograma)
-8. [Como rodar o projeto](#8-como-rodar-o-projeto)
-9. [Status do desenvolvimento](#9-status-do-desenvolvimento)
-10. [Equipe](#10-equipe)
+1. [Resumo do progresso](#1-resumo-do-progresso)
+2. [Ideia geral do sistema](#2-ideia-geral-do-sistema)
+3. [Funcionalidades](#3-funcionalidades)
+4. [Tecnologias](#4-tecnologias)
+5. [Páginas e rotas](#5-páginas-e-rotas)
+6. [Modelo de dados](#6-modelo-de-dados)
+7. [Arquitetura do código](#7-arquitetura-do-código)
+8. [Regras de negócio e validações](#8-regras-de-negócio-e-validações)
+9. [Testes automatizados](#9-testes-automatizados)
+10. [Histórico das sprints](#10-histórico-das-sprints)
+11. [Organização do trabalho no GitHub](#11-organização-do-trabalho-no-github)
+12. [Como rodar o projeto](#12-como-rodar-o-projeto)
+13. [Como conferir os dados no banco](#13-como-conferir-os-dados-no-banco)
+14. [Próximos passos](#14-próximos-passos)
+15. [Equipe](#15-equipe)
 
 ---
 
-## 1. Ideia geral do sistema
+## 1. Resumo do progresso
 
-Uma empresa de pães artesanais com mais de uma unidade precisa acompanhar, no dia a dia, quem são seus clientes e fornecedores, quanto tem de insumo e de produto em estoque, quem trabalha em cada unidade, quanto cada unidade faturou e em que estado estão seus equipamentos (fornos, masseiras, câmaras frias). Hoje essas informações costumam ficar espalhadas em planilhas e cadernos.
+| Indicador | Pronto | Planejado |
+| --- | --- | --- |
+| Módulos de negócio | 7 | 7 |
+| Tabelas do sistema (models) | 9 | 9 |
+| Rotas | 38 | 38 |
+| Testes automatizados | 304 | — |
+| Sprints concluídas | 6 | 7 |
 
-O sistema centraliza tudo isso em uma única interface web, de uso do **gerente** da empresa.
+A última sprint é de finalização: ajustes visuais, correções e revisão da documentação.
 
-### O que o gerente consegue fazer
+---
 
-| Módulo | Descrição |
+## 2. Ideia geral do sistema
+
+Uma empresa de pães artesanais com mais de uma unidade precisa acompanhar, no dia a dia, quem são seus clientes e fornecedores, quanto tem de insumo e de produto em estoque, quem trabalha em cada unidade, quanto cada unidade faturou e em que estado estão seus equipamentos, como fornos, masseiras e câmaras frias. Sem um sistema, essas informações ficam espalhadas em planilhas e cadernos.
+
+O sistema centraliza tudo em uma única interface web, de uso do **gerente** da empresa.
+
+---
+
+## 3. Funcionalidades
+
+| Módulo | O que o gerente consegue fazer |
 | --- | --- |
-| **Autenticação** | Login e logout. Nenhuma página interna é acessível sem estar autenticado. |
-| **Dashboard** | Visão geral com indicadores: itens com estoque baixo, faturamento do mês, manutenções pendentes e atalhos para os módulos. |
-| **Clientes** | Cadastro, consulta, edição e remoção de clientes. |
-| **Fornecedores** | Cadastro de fornecedores com CNPJ, contato e observações. |
-| **Unidades** | Cadastro das unidades da empresa, usadas como referência por funcionários, estoque e faturamento. |
-| **Funcionários** | Cadastro de funcionários vinculados a uma unidade, com cargo, contato e situação. |
-| **Estoque** | Cadastro de produtos e insumos, registro de entradas e saídas e histórico de movimentações. Saídas que deixariam o estoque negativo são bloqueadas. |
-| **Faturamento** | Lançamentos de faturamento por unidade, com data, valor e descrição. |
-| **Manutenção** | Cadastro de equipamentos e registro das manutenções, com data, custo e status. |
+| **Autenticação** | Entrar e sair do sistema. Nenhuma página interna abre sem login |
+| **Dashboard** | Ver o faturamento do mês, os itens com estoque baixo, as manutenções em aberto e os funcionários ativos; ver os itens para repor e as manutenções em aberto; abrir qualquer módulo |
+| **Unidades** | Cadastrar as lojas e a fábrica. Uma unidade com registros ligados a ela não pode ser removida |
+| **Clientes** | Cadastrar pessoas e empresas, com CPF ou CNPJ digitado com ou sem pontuação e conferido pelos dígitos verificadores |
+| **Fornecedores** | Cadastrar fornecedores com CNPJ conferido pelos dígitos verificadores, contato e observações |
+| **Funcionários** | Cadastrar a equipe de cada unidade, com cargo, data de admissão e situação, e filtrar por unidade e situação |
+| **Estoque** | Cadastrar produtos e insumos, registrar entradas e saídas, ver o alerta de estoque baixo e o histórico de movimentações |
+| **Faturamento** | Lançar o faturamento de cada unidade e ver o total do período, geral e por unidade |
+| **Manutenção** | Cadastrar equipamentos, registrar manutenções preventivas e corretivas, acompanhar o status e o custo |
 
-### O que melhora em relação à versão anterior
+### Recursos comuns a todas as listagens
 
-- **Busca e filtros** nas listagens (por nome, unidade, período, status).
-- **Paginação** das listagens.
-- **Validações** de formulário (CNPJ, campos obrigatórios, valores negativos, regras de estoque).
-- **Dashboard com indicadores reais**, em vez de apenas um menu de módulos.
-- **Mensagens de feedback** após cada ação (cadastro realizado, erro de validação, item removido).
-- **Autenticação nativa do Django**, com senhas armazenadas de forma segura, em vez de credenciais fixas em arquivo.
-- **Testes automatizados** das regras principais.
-
----
-
-## 2. Tecnologias
-
-| Camada | Tecnologia | Papel no projeto |
-| --- | --- | --- |
-| Linguagem | **Python 3** | Linguagem do back-end. |
-| Framework web | **Django** | Rotas, views, ORM, formulários, autenticação e painel administrativo. |
-| Front-end | **Django Templates** + HTML | Páginas renderizadas no servidor, com herança de templates (`base.html`). |
-| Estilo | **Tailwind CSS** | Estilização com classes utilitárias, como visto na disciplina. |
-| Interatividade | **JavaScript** | Pequenos comportamentos no navegador (confirmação de exclusão, menu responsivo). |
-| Banco de dados | **PostgreSQL** | Banco relacional do sistema, acessado pelo ORM do Django com o driver `psycopg`. Os dados de conexão ficam em um arquivo `.env`, lido com `python-dotenv`. |
-| Versionamento | **Git** e **GitHub** | Código, issues, pull requests e quadro Kanban (GitHub Projects). |
-
-### Recursos do Django que serão usados
-
-- **Models e ORM** para definir as tabelas e consultar o banco sem escrever SQL.
-- **Migrations** para versionar a estrutura do banco.
-- **Class-Based Views** genéricas (`ListView`, `CreateView`, `UpdateView`, `DeleteView`) para os CRUDs.
-- **ModelForms** para gerar e validar formulários.
-- **`django.contrib.auth`** para login, logout e proteção das páginas (`LoginRequiredMixin`).
-- **`django.contrib.messages`** para as mensagens de feedback.
-- **Django Admin** como ferramenta de apoio durante o desenvolvimento.
-- **Fixtures** para popular o banco com dados fictícios de demonstração.
+| Recurso | Descrição |
+| --- | --- |
+| Busca | Por qualquer parte do texto, sem diferenciar maiúsculas de minúsculas |
+| Filtros | Por unidade, tipo, situação, status e período, conforme o módulo |
+| Paginação | A busca e os filtros continuam valendo ao trocar de página |
+| Mensagens | Confirmação de cada cadastro, edição e exclusão, e avisos de erro em português |
+| Páginas de erro | Páginas próprias para endereço inexistente (404) e erro no servidor (500) |
+| Exclusão | Página de confirmação antes de remover qualquer registro |
+| Listas vazias | Mensagens diferentes para "nada cadastrado" e "nada encontrado" |
 
 ---
 
-## 3. Páginas e rotas
+## 4. Tecnologias
 
-Todas as rotas, exceto `/login/`, exigem usuário autenticado.
+| Camada | Tecnologia |
+| --- | --- |
+| Linguagem | Python 3 |
+| Framework web | Django 5.2 |
+| Banco de dados | PostgreSQL, com o driver `psycopg` |
+| Configuração | Arquivo `.env`, lido com `python-dotenv`, com os dados de conexão fora do código |
+| Front-end | Django Templates, HTML e Tailwind CSS |
+| Interatividade | JavaScript (menu responsivo e confirmação de ações) |
+| Versionamento | Git e GitHub: issues, pull requests, milestones e quadro Kanban |
 
-### Acesso e visão geral
+### Recursos do Django utilizados
 
-| Rota | Página | Descrição |
-| --- | --- | --- |
-| `/login/` | Login | Formulário de acesso do gerente. |
-| `/logout/` | — | Encerra a sessão e redireciona para o login. |
-| `/` | Dashboard | Indicadores e atalhos para os módulos. |
-| `/admin/` | Django Admin | Painel administrativo nativo, para apoio ao desenvolvimento. |
-
-### Cadastros (padrão CRUD)
-
-Clientes, fornecedores, unidades e funcionários seguem o mesmo padrão de quatro páginas. O exemplo abaixo usa `clientes`; para os demais, basta trocar o prefixo por `fornecedores`, `unidades` ou `funcionarios`.
-
-| Rota | Página | Descrição |
-| --- | --- | --- |
-| `/clientes/` | Listagem | Tabela com busca, filtros e paginação. |
-| `/clientes/novo/` | Cadastro | Formulário de criação. |
-| `/clientes/<id>/editar/` | Edição | Formulário preenchido com os dados atuais. |
-| `/clientes/<id>/excluir/` | Confirmação de exclusão | Pede confirmação antes de remover. |
-
-### Estoque
-
-| Rota | Página | Descrição |
-| --- | --- | --- |
-| `/estoque/` | Itens em estoque | Produtos e insumos com quantidade atual e alerta de estoque baixo. |
-| `/estoque/novo/` | Cadastro de item | Novo produto ou insumo. |
-| `/estoque/<id>/editar/` | Edição de item | Altera os dados do item. |
-| `/estoque/<id>/excluir/` | Confirmação de exclusão | Remove o item. |
-| `/estoque/<id>/movimentar/` | Nova movimentação | Registra entrada ou saída do item. |
-| `/estoque/movimentacoes/` | Histórico | Todas as movimentações, com filtro por item, tipo e período. |
-
-### Faturamento
-
-| Rota | Página | Descrição |
-| --- | --- | --- |
-| `/faturamento/` | Lançamentos | Listagem com filtro por unidade e período, e total do período. |
-| `/faturamento/novo/` | Novo lançamento | Registra um faturamento de uma unidade. |
-| `/faturamento/<id>/editar/` | Edição | Altera um lançamento. |
-| `/faturamento/<id>/excluir/` | Confirmação de exclusão | Remove um lançamento. |
-
-### Manutenção
-
-| Rota | Página | Descrição |
-| --- | --- | --- |
-| `/manutencao/` | Manutenções | Listagem com filtro por equipamento e status. |
-| `/manutencao/nova/` | Nova manutenção | Registra uma manutenção para um equipamento. |
-| `/manutencao/<id>/editar/` | Edição | Altera dados ou status da manutenção. |
-| `/manutencao/<id>/excluir/` | Confirmação de exclusão | Remove a manutenção. |
-| `/manutencao/equipamentos/` | Equipamentos | Listagem dos equipamentos cadastrados. |
-| `/manutencao/equipamentos/novo/` | Cadastro de equipamento | Novo equipamento. |
-| `/manutencao/equipamentos/<id>/editar/` | Edição de equipamento | Altera os dados do equipamento. |
-| `/manutencao/equipamentos/<id>/excluir/` | Confirmação de exclusão | Remove o equipamento. |
+| Recurso | Onde é usado |
+| --- | --- |
+| Models e ORM | As nove tabelas do sistema; nenhuma consulta escrita em SQL no código |
+| Migrations | Uma por app, versionadas no repositório |
+| `ForeignKey` com `PROTECT`, `SET_NULL` e `CASCADE` | Ligações entre tabelas, cada uma com o comportamento adequado ao remover o registro principal |
+| `TextChoices` | Cargo, situação, tipo de item, unidade de medida, tipo e status de manutenção |
+| `UniqueConstraint` e `CheckConstraint` | Regras gravadas no próprio banco: item único por unidade e estoque nunca negativo |
+| Class-Based Views genéricas | `ListView`, `CreateView`, `UpdateView`, `DeleteView` e `FormView` |
+| ModelForms | Um formulário por entidade, com validações próprias |
+| Transações (`transaction.atomic`) e `select_for_update` | Entradas e saídas de estoque gravadas por inteiro ou não gravadas |
+| `aggregate` e `annotate` | Totais de faturamento, custo, contagem de manutenções e indicadores do dashboard calculados pelo banco |
+| Mixin próprio (`BuscaMixin`) | Busca e paginação reaproveitadas por todas as listagens |
+| Filtros de template próprios | `quantidade` (12,5 kg) e `moeda` (R$ 1.234,56) |
+| `django.contrib.auth` e `messages` | Login, proteção das páginas e mensagens de feedback |
+| Django Admin | Todas as tabelas registradas, com busca e filtros |
+| Fixtures | Dados de exemplo para os sete módulos |
+| `TestCase` | 259 testes automatizados |
 
 ---
 
-## 4. Arquitetura do projeto
+## 5. Páginas e rotas
 
-O sistema segue o padrão **MTV** do Django (Model, Template, View) e é dividido em **apps**, um por módulo. Cada app tem seus próprios models, views, formulários, rotas e templates, o que permite que os integrantes trabalhem em paralelo sem conflito.
+Todas as rotas, exceto `/login/`, exigem usuário autenticado. A lista completa, com o nome de cada rota, está em [`docs/rotas.md`](docs/rotas.md).
 
-```text
-.
-├── manage.py
-├── requirements.txt
-├── README.md
-├── config/                  # configurações do projeto
-│   ├── settings.py
-│   └── urls.py              # rotas principais (inclui as rotas de cada app)
-├── core/                    # dashboard, login e template base
-├── clientes/
-├── fornecedores/
-├── unidades/
-├── funcionarios/
-├── estoque/
-├── faturamento/
-├── manutencao/
-├── templates/
-│   └── base.html            # layout comum: menu, mensagens, rodapé
-└── static/                  # CSS, JavaScript e imagens
-```
+| Módulo | Rotas |
+| --- | --- |
+| Acesso | `/`, `/login/`, `/logout/`, `/admin/` |
+| Unidades | `/unidades/`, `/unidades/novo/`, `/unidades/<id>/editar/`, `/unidades/<id>/excluir/` |
+| Clientes | `/clientes/`, `/clientes/novo/`, `/clientes/<id>/editar/`, `/clientes/<id>/excluir/` |
+| Fornecedores | `/fornecedores/`, `/fornecedores/novo/`, `/fornecedores/<id>/editar/`, `/fornecedores/<id>/excluir/` |
+| Funcionários | `/funcionarios/`, `/funcionarios/novo/`, `/funcionarios/<id>/editar/`, `/funcionarios/<id>/excluir/` |
+| Estoque | `/estoque/`, `/estoque/novo/`, `/estoque/<id>/editar/`, `/estoque/<id>/excluir/`, `/estoque/<id>/movimentar/`, `/estoque/movimentacoes/` |
+| Faturamento | `/faturamento/`, `/faturamento/novo/`, `/faturamento/<id>/editar/`, `/faturamento/<id>/excluir/` |
+| Manutenção | `/manutencao/`, `/manutencao/nova/`, `/manutencao/<id>/editar/`, `/manutencao/<id>/excluir/` |
+| Equipamentos | `/manutencao/equipamentos/`, `/manutencao/equipamentos/novo/`, `/manutencao/equipamentos/<id>/editar/`, `/manutencao/equipamentos/<id>/excluir/` |
 
-Estrutura interna de cada app:
-
-```text
-clientes/
-├── models.py                # tabelas do módulo
-├── forms.py                 # formulários e validações
-├── views.py                 # lógica das páginas
-├── urls.py                  # rotas do módulo
-├── tests.py                 # testes automatizados
-├── admin.py                 # registro no Django Admin
-├── migrations/
-└── templates/clientes/      # páginas do módulo
-```
+As listagens aceitam busca pelo parâmetro `q`, como `/clientes/?q=maria`, e filtros próprios de cada módulo, como `/faturamento/?unidade=1&de=2026-11-01&ate=2026-11-30`.
 
 ---
 
-## 5. Modelo de dados
-
-Versão inicial das entidades. Os campos podem ser ajustados ao longo do desenvolvimento.
-
-| Entidade | Principais campos | Relacionamentos |
-| --- | --- | --- |
-| **Cliente** | nome, CPF/CNPJ, telefone, e-mail, endereço | — |
-| **Fornecedor** | razão social, CNPJ, contato, telefone, e-mail, observações | — |
-| **Unidade** | nome, endereço, telefone | — |
-| **Funcionário** | nome, cargo, telefone, situação (ativo/inativo) | pertence a uma **Unidade** |
-| **ItemEstoque** | nome, tipo (produto/insumo), unidade de medida, quantidade, quantidade mínima | pertence a uma **Unidade**; pode ter um **Fornecedor** |
-| **Movimentação** | tipo (entrada/saída), quantidade, data, observação | pertence a um **ItemEstoque** |
-| **Faturamento** | data, valor, descrição | pertence a uma **Unidade** |
-| **Equipamento** | nome, descrição | pertence a uma **Unidade** |
-| **Manutenção** | data, custo, status (pendente/em andamento/concluída), descrição | pertence a um **Equipamento** |
+## 6. Modelo de dados
 
 ```mermaid
 erDiagram
     UNIDADE ||--o{ FUNCIONARIO : emprega
     UNIDADE ||--o{ ITEM_ESTOQUE : armazena
-    UNIDADE ||--o{ FATURAMENTO : registra
+    UNIDADE ||--o{ LANCAMENTO : fatura
     UNIDADE ||--o{ EQUIPAMENTO : possui
     FORNECEDOR |o--o{ ITEM_ESTOQUE : fornece
+    FORNECEDOR |o--o{ MANUTENCAO : presta
     ITEM_ESTOQUE ||--o{ MOVIMENTACAO : sofre
     EQUIPAMENTO ||--o{ MANUTENCAO : recebe
+
+    UNIDADE {
+        string nome UK
+        string endereco
+        string telefone
+    }
+    CLIENTE {
+        string nome
+        string documento UK
+        string telefone
+        string email
+        string endereco
+    }
+    FORNECEDOR {
+        string razao_social
+        string nome_fantasia
+        string cnpj UK
+        string contato
+        string telefone
+        string email
+        text observacoes
+    }
+    FUNCIONARIO {
+        string nome
+        int unidade_id FK
+        string cargo
+        string telefone
+        string email
+        date data_admissao
+        string situacao
+    }
+    ITEM_ESTOQUE {
+        string nome
+        string tipo
+        string unidade_medida
+        int unidade_id FK
+        int fornecedor_id FK
+        decimal quantidade
+        decimal quantidade_minima
+    }
+    MOVIMENTACAO {
+        int item_id FK
+        string tipo
+        decimal quantidade
+        decimal saldo_apos
+        datetime data
+        string observacao
+    }
+    LANCAMENTO {
+        int unidade_id FK
+        date data
+        decimal valor
+        string descricao
+    }
+    EQUIPAMENTO {
+        string nome
+        int unidade_id FK
+        string marca_modelo
+        date data_aquisicao
+        text observacoes
+    }
+    MANUTENCAO {
+        int equipamento_id FK
+        string tipo
+        string descricao
+        date data
+        decimal custo
+        string status
+        int fornecedor_id FK
+    }
 ```
 
----
+### O que acontece ao remover um registro ligado a outro
 
-## 6. Organização do GitHub
-
-### Quadro Kanban
-
-As tarefas são acompanhadas em um quadro no **GitHub Projects**:
-
-🔗 **Quadro Kanban:** (https://github.com/users/rpsmatheus/projects/3/views/1)
-
-| Coluna | Significado |
-| --- | --- |
-| **Backlog** | Tarefas levantadas, ainda sem previsão. |
-| **A fazer** | Tarefas da semana atual. |
-| **Em andamento** | Tarefas com alguém trabalhando. |
-| **Em revisão** | Pull request aberto, aguardando revisão. |
-| **Concluído** | Pull request aprovado e integrado à `main`. |
-
-### Fluxo de trabalho
-
-1. Cada tarefa é uma **issue**, com responsável e etiqueta do módulo.
-2. Para cada issue, cria-se uma **branch** a partir da `main`.
-3. Ao terminar, abre-se um **pull request** referenciando a issue (`Closes #12`).
-4. Outro integrante **revisa** antes do merge.
-5. A `main` deve estar sempre funcionando.
-
-### Padrões
-
-| Item | Padrão | Exemplo |
+| Ligação | `on_delete` | Efeito |
 | --- | --- | --- |
-| Branches | `tipo/descricao-curta` | `feat/crud-clientes`, `fix/saida-estoque-negativa` |
-| Commits | `tipo: descrição` | `feat: adiciona listagem de fornecedores` |
-| Tipos | `feat`, `fix`, `docs`, `style`, `refactor`, `test` | — |
-| Etiquetas | uma por módulo, mais `bug` e `documentação` | `estoque`, `faturamento` |
+| Funcionário, item de estoque, lançamento e equipamento → Unidade | `PROTECT` | A unidade não pode ser removida enquanto tiver esses registros. O sistema mostra quais registros impedem a exclusão |
+| Item de estoque e manutenção → Fornecedor | `SET_NULL` | O registro continua existindo, sem fornecedor |
+| Movimentação → Item de estoque | `CASCADE` | O histórico do item é removido junto com ele |
+| Manutenção → Equipamento | `CASCADE` | O histórico do equipamento é removido junto com ele |
 
 ---
 
-## 7. Cronograma
+## 7. Arquitetura do código
 
-Sete semanas, com entregas semanais.
+O projeto segue o padrão **MTV** do Django e tem **um app por módulo**. Cada app guarda seus próprios models, formulários, views, rotas, templates, testes e dados de exemplo.
 
-| Semana | Foco | Entregas |
+```text
+.
+├── config/                  configurações e rotas principais
+├── core/                    login, dashboard, indicadores, validação de CPF e CNPJ, BuscaMixin e filtro de moeda
+├── unidades/
+├── clientes/
+├── fornecedores/
+├── funcionarios/
+├── estoque/                 inclui services.py, com a regra de entradas e saídas
+├── faturamento/
+├── manutencao/              equipamentos e manutenções, com rotas e views separadas
+├── templates/               layout base, menu, componentes comuns e páginas de erro
+├── static/                  CSS e JavaScript
+└── docs/                    rotas, guia do banco e consultas de demonstração
+```
+
+### Peças reutilizadas por todos os módulos
+
+| Peça | Arquivo | O que faz |
 | --- | --- | --- |
-| **1** | Planejamento e base | README, rotas definidas, quadro Kanban, projeto Django criado, template base. |
-| **2** | Autenticação e primeiros cadastros | Login e logout, proteção das páginas, CRUD de unidades e de clientes. |
-| **3** | Cadastros restantes | CRUD de fornecedores e de funcionários, busca e paginação nas listagens. |
-| **4** | Estoque | Cadastro de itens, entradas e saídas, bloqueio de estoque negativo, histórico. |
-| **5** | Faturamento e manutenção | Lançamentos por unidade, equipamentos e manutenções, filtros por período e status. |
-| **6** | Dashboard e qualidade | Indicadores no dashboard, validações, testes automatizados, dados fictícios. |
-| **7** | Finalização | Ajustes visuais, correções, revisão da documentação e preparação da apresentação final. |
+| Layout base | `templates/base.html` | Menu, mensagens de feedback e rodapé |
+| Formulário | `templates/partials/formulario.html` | Desenha qualquer formulário, com erros e campos obrigatórios marcados |
+| Busca | `core/mixins.py` | Busca por texto em qualquer listagem, com uma linha de configuração |
+| Paginação | `templates/partials/paginacao.html` | Navegação entre páginas, mantendo busca e filtros |
+| Exclusão | `templates/cadastros/confirmar_exclusao.html` | Confirmação antes de remover, igual em todos os módulos |
+| Moeda | `core/templatetags/core_tags.py` | Valores no formato R$ 1.234,56 |
+| Validação de documentos | `core/validadores.py` | Confere os dígitos verificadores de CPF e CNPJ |
+| Indicadores | `core/indicadores.py` | Calcula os números e as listas do dashboard |
 
 ---
 
-## 8. Como rodar o projeto
+## 8. Regras de negócio e validações
 
-Pré-requisitos: **Python 3.10+**, **Git** e **PostgreSQL**. A instalação do banco e a criação do usuário estão em [`docs/banco-de-dados.md`](docs/banco-de-dados.md).
+| Regra | Módulo | Onde fica |
+| --- | --- | --- |
+| Nome de unidade não pode repetir | Unidades | Banco e formulário |
+| Unidade com registros ligados não pode ser removida | Unidades | Banco (`PROTECT`) e view |
+| CPF com 11 ou CNPJ com 14 dígitos, com dígitos verificadores corretos, gravado só com números | Clientes | Formulário |
+| CNPJ com 14 dígitos, dígitos verificadores corretos e único | Fornecedores | Formulário e banco |
+| Data de admissão não pode estar no futuro | Funcionários | Formulário |
+| Mesmo item não pode repetir na mesma unidade | Estoque | Banco (`UniqueConstraint`) |
+| A quantidade em estoque só muda por entradas e saídas | Estoque | Formulário e serviço |
+| Saída maior que o saldo é bloqueada, sem alterar nada | Estoque | Serviço, com transação e trava de linha |
+| Estoque nunca fica negativo | Estoque | Banco (`CheckConstraint`) |
+| Lançamento de faturamento com valor maior que zero e sem data futura | Faturamento | Model e formulário |
+| Data de aquisição de equipamento não pode estar no futuro | Manutenção | Formulário |
+| Manutenção concluída não pode ter data no futuro | Manutenção | Formulário |
+
+### A regra do estoque
+
+Toda entrada ou saída passa pela função `registrar_movimentacao`, em `estoque/services.py`:
+
+1. Abre uma **transação**: o saldo do item e o histórico são gravados juntos, ou nada é gravado.
+2. **Trava a linha do item** no banco com `select_for_update`. Se duas pessoas registrarem saídas ao mesmo tempo, a segunda espera e enxerga o saldo atualizado.
+3. Recusa a saída que deixaria o estoque negativo.
+4. Atualiza o saldo e grava a movimentação com o saldo resultante.
+
+---
+
+## 9. Testes automatizados
 
 ```bash
-# 1. Clonar o repositório
+python manage.py test
+```
+
+| App | Testes | O que cobrem |
+| --- | --- | --- |
+| `core` | 53 | Login, logout, proteção das páginas, dashboard, indicadores, alertas, validação de CPF e CNPJ, páginas de erro, busca e formato de moeda |
+| `unidades` | 28 | Cadastro, busca e proteção contra exclusão |
+| `clientes` | 38 | Cadastro, dígitos verificadores de CPF e CNPJ, dados de exemplo e busca |
+| `fornecedores` | 29 | Cadastro, dígitos verificadores do CNPJ, dados de exemplo e busca |
+| `funcionarios` | 26 | Cadastro, ligação com a unidade, filtros e paginação |
+| `estoque` | 61 | Regras dos models, serviço de movimentação, páginas, filtros e histórico |
+| `faturamento` | 25 | Cadastro, validações, filtros e totais |
+| `manutencao` | 44 | Equipamentos, manutenções, filtros, status e custos |
+| **Total** | **304** | |
+
+Os testes rodam em um banco temporário, criado e apagado pelo Django a cada execução, sem tocar nos dados reais.
+
+---
+
+## 10. Histórico das sprints
+
+| Sprint | Entregas |
+| --- | --- |
+| **1 — Planejamento e base** | README, rotas documentadas, Kanban, milestones, modelos de issue e de PR, guia de contribuição, projeto Django, layout com Tailwind, login e dashboard |
+| **Migração** | Troca do SQLite pelo PostgreSQL, por recomendação da professora, com guia de instalação e dados de conexão em `.env` |
+| **2 — Primeiros cadastros** | Componentes reutilizáveis de formulário, paginação e exclusão; cadastros de unidades e clientes |
+| **3 — Cadastros restantes** | Busca reutilizável em todas as listagens; cadastros de fornecedores e funcionários; primeira ligação entre tabelas |
+| **4 — Estoque** | Itens por unidade, entradas e saídas com transação, bloqueio de estoque negativo, alerta de estoque baixo e histórico |
+| **5 — Faturamento e manutenção** | Lançamentos com totais por período e por unidade; equipamentos e manutenções com status e custo; aviso automático de exclusão de unidades |
+| **6 — Dashboard e qualidade** | Indicadores do mês e painéis de alerta no dashboard; conferência dos dígitos verificadores de CPF e CNPJ; páginas de erro próprias; 45 testes novos |
+
+---
+
+## 11. Organização do trabalho no GitHub
+
+Toda mudança seguiu o mesmo fluxo:
+
+1. Cada tarefa é uma **issue**, com responsável, etiqueta do módulo e milestone da sprint.
+2. A tarefa é feita em uma **branch** própria, criada a partir da `main`.
+3. O trabalho é dividido em **commits** pequenos e padronizados (`feat:`, `fix:`, `docs:`, `test:`, `style:`, `chore:`).
+4. Um **pull request** liga a branch à issue com `Closes #N`.
+5. Outro integrante **revisa**: baixa a branch, roda os testes e testa no navegador.
+6. Depois do **merge**, a issue fecha sozinha e o cartão vai para "Concluído" no Kanban.
+
+| Ferramenta | Uso |
+| --- | --- |
+| Quadro Kanban (GitHub Projects) | Backlog, A fazer, Em andamento, Em revisão e Concluído |
+| Milestones | Um por sprint, com prazo e barra de progresso |
+| Etiquetas | Uma por módulo, mais `bug`, `documentação` e `configuração` |
+| Modelos de issue e de PR | Descrição, critérios de aceite e lista de verificação padronizados |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Regras de branch, commit, revisão e padrões de código |
+
+Em cada sprint, as tarefas foram divididas em etapas com dependências claras, e pessoas de módulos diferentes trabalharam ao mesmo tempo. Os cinco integrantes tiveram tarefas de código e de revisão.
+
+---
+
+## 12. Como rodar o projeto
+
+Pré-requisitos: **Python 3.10+**, **Git** e **PostgreSQL**. A criação do banco e do usuário está em [`docs/banco-de-dados.md`](docs/banco-de-dados.md).
+
+```bash
 git clone https://github.com/rpsmatheus/Sistema-de-Gerenciamento-Comercial.git
 cd Sistema-de-Gerenciamento-Comercial
 
-# 2. Criar e ativar o ambiente virtual
 python -m venv venv
-source venv/bin/activate        # Linux, macOS e WSL
-venv\Scripts\activate           # Windows
+source venv/bin/activate          # Windows: venv\Scripts\activate
 
-# 3. Instalar as dependências
 pip install -r requirements.txt
+cp .env.example .env              # Windows: copy .env.example .env
 
-# 4. Criar o arquivo com os dados de conexão do banco
-cp .env.example .env            # no Prompt de Comando: copy .env.example .env
-
-# 5. Criar as tabelas do banco
 python manage.py migrate
-
-# 6. Criar o usuário do gerente
 python manage.py createsuperuser
-
-# 7. Iniciar o servidor
+python manage.py loaddata unidades clientes fornecedores funcionarios estoque faturamento manutencao
 python manage.py runserver
 ```
 
-Acesse `http://127.0.0.1:8000/`.
+Acesse `http://127.0.0.1:8000/` e entre com o usuário criado.
 
 ### Comandos úteis
 
 | Comando | O que faz |
 | --- | --- |
-| `python manage.py makemigrations` | Gera migrations após alterar um model. |
-| `python manage.py migrate` | Aplica as migrations no banco. |
-| `python manage.py test` | Executa os testes automatizados. |
-| `python manage.py loaddata <arquivo>` | Carrega dados fictícios a partir de uma fixture. |
+| `python manage.py test` | Roda os testes automatizados |
+| `python manage.py makemigrations` | Gera migrations depois de alterar um model |
+| `python manage.py migrate` | Aplica as migrations no banco |
+| `python manage.py loaddata <nome>` | Carrega dados de exemplo |
+| `python manage.py dbshell` | Abre o terminal do PostgreSQL com os dados do `.env` |
+| `python manage.py runserver --insecure` | Com `DEBUG=False` no `.env`, mostra as páginas de erro próprias sem perder o CSS |
 
 ---
 
-## 9. Status do desenvolvimento
+## 13. Como conferir os dados no banco
 
-- [x] Repositório criado e organizado
-- [x] Quadro Kanban configurado
-- [x] Projeto Django criado (`config`)
-- [x] App `core` com template base
-- [x] Login e logout
-- [x] Dashboard
-- [x] Unidades
-- [x] Clientes
-- [ ] Fornecedores
-- [ ] Funcionários
-- [x] Estoque
-- [ ] Faturamento
-- [ ] Manutenção
-- [ ] Testes automatizados
-- [ ] Dados fictícios de demonstração
+Tudo o que é feito nas telas é gravado no PostgreSQL. Há duas formas de ver isso.
+
+### Pelo terminal
+
+Com o ambiente virtual ativo, na pasta do projeto:
+
+```bash
+python manage.py dbshell
+```
+
+O comando abre o `psql` já conectado ao banco `sistema_paes`. Algumas consultas:
+
+```sql
+\dt
+SELECT id, nome, documento, criado_em FROM clientes_cliente ORDER BY id DESC LIMIT 5;
+SELECT id, nome, quantidade, quantidade_minima FROM estoque_itemestoque ORDER BY id;
+```
+
+Para sair, digite `\q`. Outras consultas prontas, comentadas, estão em [`docs/consultas-banco.sql`](docs/consultas-banco.sql).
+
+### Pelo pgAdmin
+
+1. Abra o pgAdmin e crie uma conexão com host `localhost`, porta `5432`, usuário `paes` e a senha do `.env`.
+2. Navegue até **Databases → sistema_paes → Schemas → public → Tables**.
+3. Clique com o botão direito em uma tabela, como `clientes_cliente`, e escolha **View/Edit Data → All Rows**.
+4. Depois de uma alteração no sistema, aperte **F5** na grade para ver o dado novo.
+
+### Nomes das tabelas
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `unidades_unidade` | Unidades |
+| `clientes_cliente` | Clientes |
+| `fornecedores_fornecedor` | Fornecedores |
+| `funcionarios_funcionario` | Funcionários |
+| `estoque_itemestoque` | Itens de estoque e saldo atual |
+| `estoque_movimentacao` | Entradas e saídas |
+| `faturamento_lancamento` | Lançamentos de faturamento |
+| `manutencao_equipamento` | Equipamentos |
+| `manutencao_manutencao` | Manutenções |
+| `auth_user` | Usuários do sistema, com a senha criptografada |
+| `django_migrations` | Migrations já aplicadas |
 
 ---
 
-## 10. Equipe
+## 14. Próximos passos
+
+| Sprint | Foco |
+| --- | --- |
+| **7 — Finalização** | Ajustes visuais, correções, revisão da documentação e apresentação final |
+
+---
+
+## 15. Equipe
 
 - Brenda Gabrielle
 - Diogo Campos
