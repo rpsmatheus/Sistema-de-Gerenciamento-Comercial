@@ -72,4 +72,6 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context['modulos'] = MODULOS
         context['indicadores'] = indicadores.resumo()
+        context['itens_em_falta'] = indicadores.itens_em_falta()
+        context['proximas_manutencoes'] = indicadores.proximas_manutencoes()
         return context

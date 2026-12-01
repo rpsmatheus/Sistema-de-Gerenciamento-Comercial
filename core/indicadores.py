@@ -70,6 +70,40 @@ def funcionarios():
     }
 
 
+def itens_em_falta(limite=5):
+    """Itens no mínimo ou abaixo dele, com a quantidade que falta para o mínimo."""
+    # list() executa a consulta agora, para podermos acrescentar o campo "falta".
+    itens = list(
+        ItemEstoque.objects
+        .filter(quantidade__lte=F('quantidade_minima'))
+        .select_related('unidade')
+        .order_by('nome', 'unidade__nome')[:limite]
+    )
+    for item in itens:
+        item.falta = item.quantidade_minima - item.quantidade
+    return itens
+
+
+def proximas_manutencoes(hoje=None, limite=5):
+    """Manutenções em aberto, das mais antigas para as mais novas.
+
+    Uma manutenção pendente com data anterior a hoje está atrasada:
+    devia ter começado e ainda não começou.
+    """
+    hoje = hoje or date.today()
+    manutencoes = list(
+        Manutencao.objects
+        .exclude(status=Manutencao.Status.CONCLUIDA)
+        .select_related('equipamento__unidade')
+        .order_by('data', 'pk')[:limite]
+    )
+    for manutencao in manutencoes:
+        manutencao.atrasada = (
+            manutencao.status == Manutencao.Status.PENDENTE and manutencao.data < hoje
+        )
+    return manutencoes
+
+
 def resumo(hoje=None):
     """Todos os indicadores do dashboard em um só dicionário."""
     return {
