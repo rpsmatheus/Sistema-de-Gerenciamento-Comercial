@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load core_tags %}
+{% load core_tags estoque_tags %}
 
 {% block titulo %}Dashboard{% endblock %}
 
@@ -44,6 +44,69 @@
             </a>
         </section>
     {% endwith %}
+
+    {# Painéis de alerta: o que precisa de atenção agora. #}
+    <section class="mt-6 grid gap-4 lg:grid-cols-2">
+        <article class="cartao-modulo">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold text-stone-900">Itens para repor</h2>
+                <a href="{% url 'estoque_lista' %}?baixo=1" class="text-sm font-medium text-amber-800 hover:underline">
+                    Ver todos →
+                </a>
+            </div>
+            {% if itens_em_falta %}
+                <ul class="mt-3 divide-y divide-stone-200">
+                    {% for item in itens_em_falta %}
+                        <li class="flex items-center justify-between gap-4 py-2 text-sm">
+                            <span>
+                                <a href="{% url 'estoque_movimentar' item.pk %}" class="font-medium text-stone-900 hover:underline">{{ item.nome }}</a>
+                                <span class="texto-secundario">{{ item.unidade }}</span>
+                            </span>
+                            <span class="text-right">
+                                {{ item.quantidade|quantidade }} {{ item.unidade_medida }}
+                                <span class="texto-secundario">mínimo {{ item.quantidade_minima|quantidade }} · faltam {{ item.falta|quantidade }}</span>
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="mt-3 text-sm text-stone-500">Nenhum item abaixo do mínimo.</p>
+            {% endif %}
+        </article>
+
+        <article class="cartao-modulo">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold text-stone-900">Manutenções em aberto</h2>
+                <a href="{% url 'manutencao_lista' %}?status=aberta" class="text-sm font-medium text-amber-800 hover:underline">
+                    Ver todas →
+                </a>
+            </div>
+            {% if proximas_manutencoes %}
+                <ul class="mt-3 divide-y divide-stone-200">
+                    {% for manutencao in proximas_manutencoes %}
+                        <li class="flex items-center justify-between gap-4 py-2 text-sm">
+                            <span>
+                                <a href="{% url 'manutencao_editar' manutencao.pk %}" class="font-medium text-stone-900 hover:underline">{{ manutencao.equipamento.nome }}</a>
+                                <span class="texto-secundario">{{ manutencao.equipamento.unidade }} · {{ manutencao.descricao }}</span>
+                            </span>
+                            <span class="text-right">
+                                {% if manutencao.atrasada %}
+                                    <span class="etiqueta etiqueta-inativo">Atrasada</span>
+                                {% elif manutencao.status == 'em_andamento' %}
+                                    <span class="etiqueta etiqueta-andamento">Em andamento</span>
+                                {% else %}
+                                    <span class="etiqueta etiqueta-pendente">Pendente</span>
+                                {% endif %}
+                                <span class="texto-secundario">{{ manutencao.data|date:'d/m/Y' }}</span>
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="mt-3 text-sm text-stone-500">Nenhuma manutenção em aberto.</p>
+            {% endif %}
+        </article>
+    </section>
 
     <h2 class="mt-10 text-lg font-semibold text-stone-900">Módulos</h2>
 
