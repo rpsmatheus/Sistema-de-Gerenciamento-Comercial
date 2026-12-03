@@ -13,45 +13,62 @@
                 ☰
             </button>
 
+            {# secao_atual vem de core/context_processors.py e marca o módulo aberto. #}
             <ul id="menu-principal"
                 class="hidden w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:items-center md:gap-4 md:pt-0">
                 <li>
-                    <a href="{% url 'dashboard' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'dashboard' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'dashboard' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'dashboard' %}aria-current="page"{% endif %}>
                         Dashboard
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'unidades_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'unidades_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'unidades' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'unidades' %}aria-current="page"{% endif %}>
                         Unidades
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'clientes_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'clientes_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'clientes' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'clientes' %}aria-current="page"{% endif %}>
                         Clientes
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'fornecedores_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'fornecedores_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'fornecedores' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'fornecedores' %}aria-current="page"{% endif %}>
                         Fornecedores
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'funcionarios_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'funcionarios_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'funcionarios' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'funcionarios' %}aria-current="page"{% endif %}>
                         Funcionários
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'estoque_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'estoque_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'estoque' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'estoque' %}aria-current="page"{% endif %}>
                         Estoque
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'faturamento_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'faturamento_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'faturamento' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'faturamento' %}aria-current="page"{% endif %}>
                         Faturamento
                     </a>
                 </li>
                 <li>
-                    <a href="{% url 'manutencao_lista' %}" class="block rounded px-3 py-2 hover:bg-amber-700">
+                    <a href="{% url 'manutencao_lista' %}"
+                       class="block rounded px-3 py-2 hover:bg-amber-700{% if secao_atual == 'manutencao' %} menu-ativo{% endif %}"
+                       {% if secao_atual == 'manutencao' %}aria-current="page"{% endif %}>
                         Manutenção
                     </a>
                 </li>
