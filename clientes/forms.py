@@ -1,6 +1,6 @@
 from django import forms
 
-from core.validadores import cnpj_valido, cpf_valido, somente_digitos
+from core.validadores import cnpj_valido, cpf_valido, somente_digitos, validar_telefone
 
 from .models import Cliente
 
@@ -51,3 +51,7 @@ class ClienteForm(forms.ModelForm):
                 'Informe um CPF com 11 dígitos ou um CNPJ com 14 dígitos.'
             )
         return documento
+
+    def clean_telefone(self):
+        # "31999990001" vira "(31) 99999-0001"; número sem DDD é recusado.
+        return validar_telefone(self.cleaned_data['telefone'])

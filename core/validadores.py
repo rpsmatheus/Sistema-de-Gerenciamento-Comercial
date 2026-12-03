@@ -10,8 +10,12 @@ Uso nos formulários:
 
     documento = somente_digitos('123.456.789-09')   # '12345678909'
     cpf_valido(documento)                           # True
+
+Também padroniza telefones: formatar_telefone e validar_telefone.
 """
 import re
+
+from django.core.exceptions import ValidationError
 
 
 def somente_digitos(texto):
@@ -54,3 +58,34 @@ def cnpj_valido(cnpj):
     primeiro = _digito(cnpj[:12], pesos)
     segundo = _digito(cnpj[:12] + primeiro, [6] + pesos)
     return cnpj[12:] == primeiro + segundo
+
+
+def formatar_telefone(telefone):
+    """Escreve um telefone com DDD no padrão "(31) 99999-0001".
+
+    Aceita o número com ou sem pontuação. Devolve None quando a
+    quantidade de dígitos não é de um telefone com DDD:
+    10 dígitos (fixo) ou 11 dígitos (celular).
+    """
+    numeros = somente_digitos(telefone)
+    if len(numeros) == 11:
+        return f'({numeros[:2]}) {numeros[2:7]}-{numeros[7:]}'
+    if len(numeros) == 10:
+        return f'({numeros[:2]}) {numeros[2:6]}-{numeros[6:]}'
+    return None
+
+
+def validar_telefone(telefone):
+    """Padroniza o telefone de um formulário ou recusa um número incompleto.
+
+    Campo vazio continua vazio, porque o telefone não é obrigatório.
+    Usado no método clean_telefone dos formulários.
+    """
+    if not telefone or not telefone.strip():
+        return ''
+    formatado = formatar_telefone(telefone)
+    if formatado is None:
+        raise ValidationError(
+            'Informe o telefone com DDD: 10 dígitos para fixo ou 11 para celular.'
+        )
+    return formatado
