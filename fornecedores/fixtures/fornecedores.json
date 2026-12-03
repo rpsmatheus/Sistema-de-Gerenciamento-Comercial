@@ -5,7 +5,7 @@
     "fields": {
       "razao_social": "Moinho Serra Azul Ltda",
       "nome_fantasia": "Farinhas Serra Azul",
-      "cnpj": "11222333000144",
+      "cnpj": "11222333000181",
       "contato": "Roberto Lima",
       "telefone": "(31) 3333-2001",
       "email": "vendas@serraazul.exemplo.com",
@@ -19,7 +19,7 @@
     "fields": {
       "razao_social": "Laticínios Vale Verde S.A.",
       "nome_fantasia": "Vale Verde",
-      "cnpj": "22333444000155",
+      "cnpj": "22333444000181",
       "contato": "Cláudia Rocha",
       "telefone": "(31) 3333-2002",
       "email": "pedidos@valeverde.exemplo.com",
@@ -33,7 +33,7 @@
     "fields": {
       "razao_social": "Embalagens Bom Pão Ltda",
       "nome_fantasia": "",
-      "cnpj": "33444555000166",
+      "cnpj": "33444555000181",
       "contato": "Marcos",
       "telefone": "(31) 3333-2003",
       "email": "",
@@ -47,7 +47,7 @@
     "fields": {
       "razao_social": "Distribuidora Grão de Ouro Ltda",
       "nome_fantasia": "Grão de Ouro",
-      "cnpj": "44555666000177",
+      "cnpj": "44555666000181",
       "contato": "Patrícia Mendes",
       "telefone": "(31) 3333-2004",
       "email": "contato@graodeouro.exemplo.com",
@@ -61,7 +61,7 @@
     "fields": {
       "razao_social": "Ovos da Fazenda Boa Esperança",
       "nome_fantasia": "Granja Boa Esperança",
-      "cnpj": "55666777000188",
+      "cnpj": "55666777000181",
       "contato": "Seu Antônio",
       "telefone": "(31) 99999-2005",
       "email": "",
@@ -75,7 +75,7 @@
     "fields": {
       "razao_social": "TecForno Manutenção Industrial Ltda",
       "nome_fantasia": "TecForno",
-      "cnpj": "66777888000199",
+      "cnpj": "66777888000181",
       "contato": "Eduardo",
       "telefone": "(31) 3333-2006",
       "email": "suporte@tecforno.exemplo.com",

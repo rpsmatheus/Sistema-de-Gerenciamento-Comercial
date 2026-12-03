@@ -9,17 +9,17 @@ class FornecedorModelTests(TestCase):
         fornecedor = Fornecedor(
             razao_social='Moinho Serra Azul Ltda',
             nome_fantasia='Farinhas Serra Azul',
-            cnpj='11222333000144',
+            cnpj='11222333000181',
         )
         self.assertEqual(str(fornecedor), 'Farinhas Serra Azul')
 
     def test_texto_usa_razao_social_sem_nome_fantasia(self):
-        fornecedor = Fornecedor(razao_social='Moinho Serra Azul Ltda', cnpj='11222333000144')
+        fornecedor = Fornecedor(razao_social='Moinho Serra Azul Ltda', cnpj='11222333000181')
         self.assertEqual(str(fornecedor), 'Moinho Serra Azul Ltda')
 
     def test_cnpj_e_formatado_com_pontuacao(self):
-        fornecedor = Fornecedor(razao_social='Moinho', cnpj='11222333000144')
-        self.assertEqual(fornecedor.cnpj_formatado, '11.222.333/0001-44')
+        fornecedor = Fornecedor(razao_social='Moinho', cnpj='11222333000181')
+        self.assertEqual(fornecedor.cnpj_formatado, '11.222.333/0001-81')
 
     def test_fornecedores_sao_ordenados_por_razao_social(self):
         Fornecedor.objects.create(razao_social='Zeta Embalagens', cnpj='11111111000111')
@@ -33,7 +33,7 @@ class FornecedorFormTests(TestCase):
         dados = {
             'razao_social': 'Moinho Serra Azul Ltda',
             'nome_fantasia': 'Farinhas Serra Azul',
-            'cnpj': '11.222.333/0001-44',
+            'cnpj': '11.222.333/0001-81',
             'contato': 'Roberto',
             'telefone': '(31) 3333-2001',
             'email': 'vendas@serraazul.exemplo.com',
@@ -50,29 +50,29 @@ class FornecedorFormTests(TestCase):
         form = FornecedorForm(data=self.dados())
         self.assertTrue(form.is_valid())
         fornecedor = form.save()
-        self.assertEqual(fornecedor.cnpj, '11222333000144')
+        self.assertEqual(fornecedor.cnpj, '11222333000181')
 
     def test_cnpj_com_tamanho_errado_e_recusado(self):
-        form = FornecedorForm(data=self.dados(cnpj='123.456.789-01'))
+        form = FornecedorForm(data=self.dados(cnpj='123.456.789-09'))
         self.assertFalse(form.is_valid())
         self.assertIn('Informe um CNPJ com 14 dígitos.', form.errors['cnpj'])
 
     def test_cnpj_repetido_e_recusado(self):
-        Fornecedor.objects.create(razao_social='Outro', cnpj='11222333000144')
+        Fornecedor.objects.create(razao_social='Outro', cnpj='11222333000181')
         form = FornecedorForm(data=self.dados())
         self.assertFalse(form.is_valid())
         self.assertIn('Já existe um fornecedor com este CNPJ.', form.errors['cnpj'])
 
     def test_editar_o_proprio_fornecedor_nao_acusa_cnpj_repetido(self):
-        fornecedor = Fornecedor.objects.create(razao_social='Moinho', cnpj='11222333000144')
+        fornecedor = Fornecedor.objects.create(razao_social='Moinho', cnpj='11222333000181')
         form = FornecedorForm(data=self.dados(contato='Ana'), instance=fornecedor)
         self.assertTrue(form.is_valid())
 
     def test_edicao_mostra_cnpj_com_pontuacao(self):
-        fornecedor = Fornecedor.objects.create(razao_social='Moinho', cnpj='11222333000144')
+        fornecedor = Fornecedor.objects.create(razao_social='Moinho', cnpj='11222333000181')
         form = FornecedorForm(instance=fornecedor)
-        self.assertEqual(form.initial['cnpj'], '11.222.333/0001-44')
+        self.assertEqual(form.initial['cnpj'], '11.222.333/0001-81')
 
     def test_somente_razao_social_e_cnpj_sao_obrigatorios(self):
-        form = FornecedorForm(data={'razao_social': 'Moinho', 'cnpj': '11222333000144'})
+        form = FornecedorForm(data={'razao_social': 'Moinho', 'cnpj': '11222333000181'})
         self.assertTrue(form.is_valid())

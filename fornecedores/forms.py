@@ -1,6 +1,6 @@
-import re
-
 from django import forms
+
+from core.validadores import cnpj_valido, somente_digitos, validar_telefone
 
 from .models import Fornecedor
 
@@ -46,8 +46,14 @@ class FornecedorForm(forms.ModelForm):
         return self.cleaned_data['razao_social'].strip()
 
     def clean_cnpj(self):
-        # Mantém apenas os números: "12.345.678/0001-90" vira "12345678000190".
-        cnpj = re.sub(r'\D', '', self.cleaned_data['cnpj'])
+        # Mantém apenas os números: "11.222.333/0001-81" vira "11222333000181".
+        cnpj = somente_digitos(self.cleaned_data['cnpj'])
         if len(cnpj) != 14:
             raise forms.ValidationError('Informe um CNPJ com 14 dígitos.')
+        if not cnpj_valido(cnpj):
+            raise forms.ValidationError('CNPJ inválido. Confira os números digitados.')
         return cnpj
+
+    def clean_telefone(self):
+        # "31999990001" vira "(31) 99999-0001"; número sem DDD é recusado.
+        return validar_telefone(self.cleaned_data['telefone'])

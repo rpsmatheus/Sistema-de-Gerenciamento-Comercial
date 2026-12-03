@@ -9,7 +9,7 @@ class ClientesSemLoginTests(TestCase):
     """Nenhuma página do módulo abre sem autenticação."""
 
     def test_paginas_redirecionam_para_o_login(self):
-        cliente = Cliente.objects.create(nome='Maria Souza', documento='12345678901')
+        cliente = Cliente.objects.create(nome='Maria Souza', documento='12345678909')
         urls = [
             reverse('clientes_lista'),
             reverse('clientes_criar'),
@@ -31,7 +31,7 @@ class ClientesViewsTests(TestCase):
         self.client.force_login(usuario)
         self.cliente = Cliente.objects.create(
             nome='Maria Souza',
-            documento='12345678901',
+            documento='12345678909',
             telefone='(31) 99999-0001',
             email='maria@exemplo.com',
         )
@@ -47,7 +47,7 @@ class ClientesViewsTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertTemplateUsed(resposta, 'clientes/lista.html')
         self.assertContains(resposta, 'Maria Souza')
-        self.assertContains(resposta, '123.456.789-01')
+        self.assertContains(resposta, '123.456.789-09')
 
     def test_lista_vazia_mostra_aviso(self):
         Cliente.objects.all().delete()
@@ -70,14 +70,14 @@ class ClientesViewsTests(TestCase):
     def test_cadastro_cria_cliente_e_volta_para_a_lista(self):
         resposta = self.client.post(reverse('clientes_criar'), {
             'nome': 'Café da Praça',
-            'documento': '12.345.678/0001-90',
+            'documento': '12.345.678/0001-95',
             'telefone': '',
             'email': '',
             'endereco': '',
         }, follow=True)
         self.assertRedirects(resposta, reverse('clientes_lista'))
         cliente = Cliente.objects.get(nome='Café da Praça')
-        self.assertEqual(cliente.documento, '12345678000190')
+        self.assertEqual(cliente.documento, '12345678000195')
         self.assertContains(resposta, 'Cliente cadastrado com sucesso.')
 
     def test_cadastro_com_documento_invalido_mostra_erro_e_nao_salva(self):
@@ -92,7 +92,7 @@ class ClientesViewsTests(TestCase):
     def test_cadastro_com_documento_repetido_mostra_erro(self):
         resposta = self.client.post(reverse('clientes_criar'), {
             'nome': 'Outra Maria',
-            'documento': '123.456.789-01',
+            'documento': '123.456.789-09',
         })
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'Já existe um cliente com este CPF ou CNPJ.')
@@ -103,12 +103,12 @@ class ClientesViewsTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'Editar cliente')
         self.assertContains(resposta, 'value="Maria Souza"')
-        self.assertContains(resposta, 'value="123.456.789-01"')
+        self.assertContains(resposta, 'value="123.456.789-09"')
 
     def test_edicao_altera_o_cliente(self):
         resposta = self.client.post(reverse('clientes_editar', args=[self.cliente.pk]), {
             'nome': 'Maria Souza Lima',
-            'documento': '123.456.789-01',
+            'documento': '123.456.789-09',
             'telefone': '(31) 99999-0001',
             'email': 'maria@exemplo.com',
             'endereco': 'Rua A, 10',

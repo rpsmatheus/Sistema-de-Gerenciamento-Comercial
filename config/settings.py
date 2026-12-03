@@ -33,10 +33,14 @@ SECRET_KEY = os.environ.get(
     'django-insecure-chave-apenas-para-desenvolvimento',
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Modo de depuração. Em desenvolvimento fica ligado e mostra a página
+# amarela de erro do Django. Com DEBUG=False no .env, o sistema mostra as
+# páginas de erro próprias (templates/404.html e templates/500.html).
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+# Endereços pelos quais o sistema pode ser acessado. Com DEBUG desligado,
+# o Django recusa qualquer endereço que não esteja nesta lista.
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 
 
 # Application definition

@@ -12,8 +12,8 @@ class BuscaDeClientesTests(TestCase):
             password='senha-de-teste-123',
         )
         self.client.force_login(usuario)
-        Cliente.objects.create(nome='Maria Souza', documento='12345678901', email='maria@exemplo.com')
-        Cliente.objects.create(nome='Café da Praça', documento='98765432000155')
+        Cliente.objects.create(nome='Maria Souza', documento='12345678909', email='maria@exemplo.com')
+        Cliente.objects.create(nome='Café da Praça', documento='98765432000198')
 
     def nomes(self, resposta):
         return [cliente.nome for cliente in resposta.context['clientes']]
