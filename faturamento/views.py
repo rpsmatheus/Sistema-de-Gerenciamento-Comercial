@@ -1,8 +1,10 @@
+import csv
 from datetime import date, timedelta
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Sum
+from django.http import HttpResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
@@ -17,13 +19,14 @@ from .models import Lancamento
 # é redirecionado para a tela de login.
 
 
-class LancamentoListaView(LoginRequiredMixin, BuscaMixin, ListView):
-    """Lançamentos de faturamento, com filtros e totais do período."""
+class FiltroLancamentosMixin(BuscaMixin):
+    """Busca e filtros do faturamento: unidade, período e descrição.
+
+    Fica separado da listagem para a exportação em CSV usar exatamente
+    os mesmos filtros: o arquivo traz o que está na tela.
+    """
 
     model = Lancamento
-    template_name = 'faturamento/lista.html'
-    context_object_name = 'lancamentos'
-    paginate_by = 20
     campos_busca = ['descricao']
 
     def get_data(self, parametro):
@@ -49,6 +52,14 @@ class LancamentoListaView(LoginRequiredMixin, BuscaMixin, ListView):
             queryset = queryset.filter(data__lte=fim)
 
         return queryset
+
+
+class LancamentoListaView(LoginRequiredMixin, FiltroLancamentosMixin, ListView):
+    """Lançamentos de faturamento, com filtros e totais do período."""
+
+    template_name = 'faturamento/lista.html'
+    context_object_name = 'lancamentos'
+    paginate_by = 20
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -90,6 +101,45 @@ class LancamentoListaView(LoginRequiredMixin, BuscaMixin, ListView):
             ('Este mês', inicio_mes, hoje),
             ('Mês passado', inicio_mes_passado, fim_mes_passado),
         ]
+
+
+def formatar_valor(valor):
+    """1234.5 vira "1234,50": sem separador de milhar, para a planilha somar."""
+    return f'{valor:.2f}'.replace('.', ',')
+
+
+class LancamentoExportarView(LoginRequiredMixin, FiltroLancamentosMixin, ListView):
+    """Baixa os lançamentos filtrados em um arquivo CSV.
+
+    O arquivo usa ponto e vírgula entre as colunas e vírgula nos
+    centavos, o padrão que o Excel e o LibreOffice em português abrem
+    direto, com cada informação na sua coluna.
+    """
+
+    def get(self, request, *args, **kwargs):
+        lancamentos = self.get_queryset()
+        nome_arquivo = f'faturamento_{timezone.localdate():%Y-%m-%d}.csv'
+
+        resposta = HttpResponse(content_type='text/csv; charset=utf-8')
+        # attachment faz o navegador baixar o arquivo em vez de abri-lo.
+        resposta['Content-Disposition'] = f'attachment; filename="{nome_arquivo}"'
+        # Marca (BOM) que avisa ao Excel que o arquivo é UTF-8: sem ela,
+        # os acentos aparecem trocados.
+        resposta.write('\ufeff')
+
+        escritor = csv.writer(resposta, delimiter=';')
+        escritor.writerow(['Data', 'Unidade', 'Descrição', 'Valor (R$)'])
+        total = 0
+        for lancamento in lancamentos:
+            escritor.writerow([
+                lancamento.data.strftime('%d/%m/%Y'),
+                lancamento.unidade.nome,
+                lancamento.descricao,
+                formatar_valor(lancamento.valor),
+            ])
+            total += lancamento.valor
+        escritor.writerow(['', '', 'Total', formatar_valor(total)])
+        return resposta
 
 
 class LancamentoCriarView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
