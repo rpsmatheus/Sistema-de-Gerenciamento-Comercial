@@ -9,7 +9,14 @@
             <h1 class="text-2xl font-bold text-stone-900">Faturamento</h1>
             <p class="mt-1 text-stone-600">Lançamentos de faturamento de cada unidade.</p>
         </div>
-        <a href="{% url 'faturamento_criar' %}" class="botao botao-primario">+ Novo lançamento</a>
+        <div class="flex flex-wrap gap-2">
+            {# Exporta o que está filtrado na tela: os mesmos parâmetros vão na URL. #}
+            {% if lancamentos %}
+                <a href="{% url 'faturamento_exportar' %}{% if querystring %}?{{ querystring }}{% endif %}"
+                   class="botao botao-secundario">Exportar CSV</a>
+            {% endif %}
+            <a href="{% url 'faturamento_criar' %}" class="botao botao-primario">+ Novo lançamento</a>
+        </div>
     </div>
 
     {# Busca e filtros no mesmo formulário: todos vão para a URL juntos. #}
