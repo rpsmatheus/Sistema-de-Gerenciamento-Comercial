@@ -1,6 +1,6 @@
 from django import forms
 
-from core.validadores import cnpj_valido, somente_digitos
+from core.validadores import cnpj_valido, somente_digitos, validar_telefone
 
 from .models import Fornecedor
 
@@ -53,3 +53,7 @@ class FornecedorForm(forms.ModelForm):
         if not cnpj_valido(cnpj):
             raise forms.ValidationError('CNPJ inválido. Confira os números digitados.')
         return cnpj
+
+    def clean_telefone(self):
+        # "31999990001" vira "(31) 99999-0001"; número sem DDD é recusado.
+        return validar_telefone(self.cleaned_data['telefone'])

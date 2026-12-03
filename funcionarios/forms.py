@@ -1,6 +1,8 @@
 from django import forms
 from django.utils import timezone
 
+from core.validadores import validar_telefone
+
 from .models import Funcionario
 
 
@@ -34,3 +36,7 @@ class FuncionarioForm(forms.ModelForm):
         if data > timezone.localdate():
             raise forms.ValidationError('A data de admissão não pode estar no futuro.')
         return data
+
+    def clean_telefone(self):
+        # "31999990001" vira "(31) 99999-0001"; número sem DDD é recusado.
+        return validar_telefone(self.cleaned_data['telefone'])
