@@ -1,22 +1,18 @@
 # Páginas e rotas
 
-Referência das rotas do sistema. Ao implementar um módulo, siga os caminhos e os nomes desta página e atualize a coluna **Situação**.
+Referência das 39 rotas do sistema, todas implementadas ao fim da Sprint 7.
 
 - **Rota**: caminho digitado no navegador.
 - **Nome**: valor do `name=` no `urls.py`, usado em `{% url 'nome' %}` nos templates e em `reverse('nome')` no código.
-- **Situação**: `Feito` ou a sprint em que a rota está planejada.
+- **Situação**: `Feito` quando a rota está implementada e testada.
 
 Todas as rotas, exceto `/login/`, exigem usuário autenticado.
-
-A listagem de estoque aceita os filtros `unidade`, `tipo` e `baixo=1`, e o histórico de movimentações aceita `item`, `tipo`, `de` e `ate`, com datas no formato AAAA-MM-DD.
-
-O faturamento aceita os filtros `unidade`, `de` e `ate`. As manutenções aceitam `equipamento`, `unidade`, `status` (incluindo `aberta`, para pendentes e em andamento), `tipo`, `de` e `ate`. A lista de equipamentos aceita `unidade`.
 
 ## Acesso e visão geral (app `core`)
 
 | Rota | Nome | Página | Situação |
 | --- | --- | --- | --- |
-| `/` | `dashboard` | Dashboard com atalhos para os módulos | Feito |
+| `/` | `dashboard` | Dashboard com indicadores do mês, alertas e atalhos para os módulos | Feito |
 | `/login/` | `login` | Formulário de acesso do gerente | Feito |
 | `/logout/` | `logout` | Encerra a sessão (somente POST) | Feito |
 | `/admin/` | — | Painel administrativo do Django | Feito |
@@ -54,19 +50,19 @@ Unidades, clientes, fornecedores e funcionários seguem o mesmo padrão de quatr
 
 | Rota | Nome | Situação |
 | --- | --- | --- |
-| `/fornecedores/` | `fornecedores_lista` | Sprint 3 |
-| `/fornecedores/novo/` | `fornecedores_criar` | Sprint 3 |
-| `/fornecedores/<id>/editar/` | `fornecedores_editar` | Sprint 3 |
-| `/fornecedores/<id>/excluir/` | `fornecedores_excluir` | Sprint 3 |
+| `/fornecedores/` | `fornecedores_lista` | Feito |
+| `/fornecedores/novo/` | `fornecedores_criar` | Feito |
+| `/fornecedores/<id>/editar/` | `fornecedores_editar` | Feito |
+| `/fornecedores/<id>/excluir/` | `fornecedores_excluir` | Feito |
 
 ## Funcionários (app `funcionarios`)
 
 | Rota | Nome | Situação |
 | --- | --- | --- |
-| `/funcionarios/` | `funcionarios_lista` | Sprint 3 |
-| `/funcionarios/novo/` | `funcionarios_criar` | Sprint 3 |
-| `/funcionarios/<id>/editar/` | `funcionarios_editar` | Sprint 3 |
-| `/funcionarios/<id>/excluir/` | `funcionarios_excluir` | Sprint 3 |
+| `/funcionarios/` | `funcionarios_lista` | Feito |
+| `/funcionarios/novo/` | `funcionarios_criar` | Feito |
+| `/funcionarios/<id>/editar/` | `funcionarios_editar` | Feito |
+| `/funcionarios/<id>/excluir/` | `funcionarios_excluir` | Feito |
 
 ## Estoque (app `estoque`)
 
@@ -84,6 +80,7 @@ Unidades, clientes, fornecedores e funcionários seguem o mesmo padrão de quatr
 | Rota | Nome | Página | Situação |
 | --- | --- | --- | --- |
 | `/faturamento/` | `faturamento_lista` | Lançamentos, com filtro por unidade e período | Feito |
+| `/faturamento/exportar/` | `faturamento_exportar` | Baixa os lançamentos filtrados em CSV | Feito |
 | `/faturamento/novo/` | `faturamento_criar` | Novo lançamento | Feito |
 | `/faturamento/<id>/editar/` | `faturamento_editar` | Edição de lançamento | Feito |
 | `/faturamento/<id>/excluir/` | `faturamento_excluir` | Confirmação de exclusão | Feito |
@@ -92,11 +89,11 @@ Unidades, clientes, fornecedores e funcionários seguem o mesmo padrão de quatr
 
 | Rota | Nome | Página | Situação |
 | --- | --- | --- | --- |
-| `/manutencao/` | `manutencao_lista` | Manutenções, com filtro por equipamento e status | Sprint 5 |
-| `/manutencao/nova/` | `manutencao_criar` | Nova manutenção | Sprint 5 |
-| `/manutencao/<id>/editar/` | `manutencao_editar` | Edição de manutenção | Sprint 5 |
-| `/manutencao/<id>/excluir/` | `manutencao_excluir` | Confirmação de exclusão | Sprint 5 |
-| `/manutencao/equipamentos/` | `equipamentos_lista` | Equipamentos cadastrados | Sprint 5 |
-| `/manutencao/equipamentos/novo/` | `equipamentos_criar` | Cadastro de equipamento | Sprint 5 |
-| `/manutencao/equipamentos/<id>/editar/` | `equipamentos_editar` | Edição de equipamento | Sprint 5 |
-| `/manutencao/equipamentos/<id>/excluir/` | `equipamentos_excluir` | Confirmação de exclusão | Sprint 5 |
+| `/manutencao/` | `manutencao_lista` | Manutenções, com filtro por equipamento e status | Feito |
+| `/manutencao/nova/` | `manutencao_criar` | Nova manutenção | Feito |
+| `/manutencao/<id>/editar/` | `manutencao_editar` | Edição de manutenção | Feito |
+| `/manutencao/<id>/excluir/` | `manutencao_excluir` | Confirmação de exclusão | Feito |
+| `/manutencao/equipamentos/` | `equipamentos_lista` | Equipamentos cadastrados | Feito |
+| `/manutencao/equipamentos/novo/` | `equipamentos_criar` | Cadastro de equipamento | Feito |
+| `/manutencao/equipamentos/<id>/editar/` | `equipamentos_editar` | Edição de equipamento | Feito |
+| `/manutencao/equipamentos/<id>/excluir/` | `equipamentos_excluir` | Confirmação de exclusão | Feito |
