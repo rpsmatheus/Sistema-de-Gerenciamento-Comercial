@@ -2,7 +2,7 @@
 
 Sistema web para o gerenciamento comercial e produtivo de uma empresa de **pães artesanais**, desenvolvido em **Django** e **PostgreSQL** como projeto da disciplina de Programação Web (UFOP).
 
-Ao fim da Sprint 6, **os sete módulos planejados estão prontos**: unidades, clientes, fornecedores, funcionários, estoque, faturamento e manutenção. Todos têm listagem com busca e filtros, cadastro, edição e exclusão. O dashboard mostra os indicadores do mês e o que precisa de atenção, e o sistema é coberto por **304 testes automatizados**.
+O projeto foi concluído em **7 sprints**, com **os sete módulos planejados prontos**: unidades, clientes, fornecedores, funcionários, estoque, faturamento e manutenção. Todos têm listagem com busca e filtros, cadastro, edição e exclusão. O dashboard mostra os indicadores do mês e o que precisa de atenção, e o sistema é coberto por **336 testes automatizados**.
 
 > A ideia nasceu na disciplina de Engenharia de Software II. Nesta versão o sistema foi **reconstruído do zero**, com escopo revisado e usando as tecnologias vistas em Programação Web.
 
@@ -12,7 +12,7 @@ Ao fim da Sprint 6, **os sete módulos planejados estão prontos**: unidades, cl
 
 ## Sumário
 
-1. [Resumo do progresso](#1-resumo-do-progresso)
+1. [Resumo do projeto](#1-resumo-do-projeto)
 2. [Ideia geral do sistema](#2-ideia-geral-do-sistema)
 3. [Funcionalidades](#3-funcionalidades)
 4. [Tecnologias](#4-tecnologias)
@@ -25,22 +25,22 @@ Ao fim da Sprint 6, **os sete módulos planejados estão prontos**: unidades, cl
 11. [Organização do trabalho no GitHub](#11-organização-do-trabalho-no-github)
 12. [Como rodar o projeto](#12-como-rodar-o-projeto)
 13. [Como conferir os dados no banco](#13-como-conferir-os-dados-no-banco)
-14. [Próximos passos](#14-próximos-passos)
+14. [Possíveis evoluções](#14-possíveis-evoluções)
 15. [Equipe](#15-equipe)
 
 ---
 
-## 1. Resumo do progresso
+## 1. Resumo do projeto
 
 | Indicador | Pronto | Planejado |
 | --- | --- | --- |
 | Módulos de negócio | 7 | 7 |
 | Tabelas do sistema (models) | 9 | 9 |
-| Rotas | 38 | 38 |
-| Testes automatizados | 304 | — |
-| Sprints concluídas | 6 | 7 |
+| Rotas | 39 | 38 |
+| Testes automatizados | 336 | — |
+| Sprints concluídas | 7 | 7 |
 
-A última sprint é de finalização: ajustes visuais, correções e revisão da documentação.
+A rota a mais é a exportação do faturamento em CSV, acrescentada na Sprint 7. O roteiro da apresentação final está em [`docs/apresentacao.md`](docs/apresentacao.md).
 
 ---
 
@@ -63,7 +63,7 @@ O sistema centraliza tudo em uma única interface web, de uso do **gerente** da 
 | **Fornecedores** | Cadastrar fornecedores com CNPJ conferido pelos dígitos verificadores, contato e observações |
 | **Funcionários** | Cadastrar a equipe de cada unidade, com cargo, data de admissão e situação, e filtrar por unidade e situação |
 | **Estoque** | Cadastrar produtos e insumos, registrar entradas e saídas, ver o alerta de estoque baixo e o histórico de movimentações |
-| **Faturamento** | Lançar o faturamento de cada unidade e ver o total do período, geral e por unidade |
+| **Faturamento** | Lançar o faturamento de cada unidade, ver o total do período, geral e por unidade, e baixar os lançamentos filtrados em CSV para abrir no Excel |
 | **Manutenção** | Cadastrar equipamentos, registrar manutenções preventivas e corretivas, acompanhar o status e o custo |
 
 ### Recursos comuns a todas as listagens
@@ -77,6 +77,8 @@ O sistema centraliza tudo em uma única interface web, de uso do **gerente** da 
 | Páginas de erro | Páginas próprias para endereço inexistente (404) e erro no servidor (500) |
 | Exclusão | Página de confirmação antes de remover qualquer registro |
 | Listas vazias | Mensagens diferentes para "nada cadastrado" e "nada encontrado" |
+| Telefones | Digitados com ou sem pontuação e gravados no padrão (31) 99999-0001 |
+| Menu | Destaca o módulo aberto, inclusive nos formulários de cadastro e edição |
 
 ---
 
@@ -126,7 +128,7 @@ Todas as rotas, exceto `/login/`, exigem usuário autenticado. A lista completa,
 | Fornecedores | `/fornecedores/`, `/fornecedores/novo/`, `/fornecedores/<id>/editar/`, `/fornecedores/<id>/excluir/` |
 | Funcionários | `/funcionarios/`, `/funcionarios/novo/`, `/funcionarios/<id>/editar/`, `/funcionarios/<id>/excluir/` |
 | Estoque | `/estoque/`, `/estoque/novo/`, `/estoque/<id>/editar/`, `/estoque/<id>/excluir/`, `/estoque/<id>/movimentar/`, `/estoque/movimentacoes/` |
-| Faturamento | `/faturamento/`, `/faturamento/novo/`, `/faturamento/<id>/editar/`, `/faturamento/<id>/excluir/` |
+| Faturamento | `/faturamento/`, `/faturamento/novo/`, `/faturamento/<id>/editar/`, `/faturamento/<id>/excluir/`, `/faturamento/exportar/` |
 | Manutenção | `/manutencao/`, `/manutencao/nova/`, `/manutencao/<id>/editar/`, `/manutencao/<id>/excluir/` |
 | Equipamentos | `/manutencao/equipamentos/`, `/manutencao/equipamentos/novo/`, `/manutencao/equipamentos/<id>/editar/`, `/manutencao/equipamentos/<id>/excluir/` |
 
@@ -236,7 +238,8 @@ O projeto segue o padrão **MTV** do Django e tem **um app por módulo**. Cada a
 ```text
 .
 ├── config/                  configurações e rotas principais
-├── core/                    login, dashboard, indicadores, validação de CPF e CNPJ, BuscaMixin e filtro de moeda
+├── core/                    login, dashboard, indicadores, validadores, menu ativo, BuscaMixin, filtro de moeda
+│                            e o comando carregar_exemplos
 ├── unidades/
 ├── clientes/
 ├── fornecedores/
@@ -261,6 +264,9 @@ O projeto segue o padrão **MTV** do Django e tem **um app por módulo**. Cada a
 | Moeda | `core/templatetags/core_tags.py` | Valores no formato R$ 1.234,56 |
 | Validação de documentos | `core/validadores.py` | Confere os dígitos verificadores de CPF e CNPJ |
 | Indicadores | `core/indicadores.py` | Calcula os números e as listas do dashboard |
+| Telefone | `core/validadores.py` | Padroniza o telefone nos quatro cadastros que o têm |
+| Menu ativo | `core/context_processors.py` | Entrega a todos os templates o módulo aberto, para o menu destacá-lo |
+| Dados de exemplo | `core/management/commands/carregar_exemplos.py` | Carrega os sete arquivos de exemplo na ordem certa e mostra o total de cada tabela |
 
 ---
 
@@ -272,6 +278,7 @@ O projeto segue o padrão **MTV** do Django e tem **um app por módulo**. Cada a
 | Unidade com registros ligados não pode ser removida | Unidades | Banco (`PROTECT`) e view |
 | CPF com 11 ou CNPJ com 14 dígitos, com dígitos verificadores corretos, gravado só com números | Clientes | Formulário |
 | CNPJ com 14 dígitos, dígitos verificadores corretos e único | Fornecedores | Formulário e banco |
+| Telefone com DDD, com 10 ou 11 dígitos, gravado no padrão (31) 99999-0001 | Unidades, clientes, fornecedores e funcionários | Formulário |
 | Data de admissão não pode estar no futuro | Funcionários | Formulário |
 | Mesmo item não pode repetir na mesma unidade | Estoque | Banco (`UniqueConstraint`) |
 | A quantidade em estoque só muda por entradas e saídas | Estoque | Formulário e serviço |
@@ -300,15 +307,15 @@ python manage.py test
 
 | App | Testes | O que cobrem |
 | --- | --- | --- |
-| `core` | 53 | Login, logout, proteção das páginas, dashboard, indicadores, alertas, validação de CPF e CNPJ, páginas de erro, busca e formato de moeda |
+| `core` | 77 | Login, logout, proteção das páginas, dashboard, indicadores, alertas, validação de CPF, CNPJ e telefone, menu ativo, páginas de erro, comando de dados de exemplo, documentação das rotas, busca e formato de moeda |
 | `unidades` | 28 | Cadastro, busca e proteção contra exclusão |
 | `clientes` | 38 | Cadastro, dígitos verificadores de CPF e CNPJ, dados de exemplo e busca |
 | `fornecedores` | 29 | Cadastro, dígitos verificadores do CNPJ, dados de exemplo e busca |
 | `funcionarios` | 26 | Cadastro, ligação com a unidade, filtros e paginação |
 | `estoque` | 61 | Regras dos models, serviço de movimentação, páginas, filtros e histórico |
-| `faturamento` | 25 | Cadastro, validações, filtros e totais |
+| `faturamento` | 33 | Cadastro, validações, filtros, totais e exportação em CSV |
 | `manutencao` | 44 | Equipamentos, manutenções, filtros, status e custos |
-| **Total** | **304** | |
+| **Total** | **336** | |
 
 Os testes rodam em um banco temporário, criado e apagado pelo Django a cada execução, sem tocar nos dados reais.
 
@@ -325,6 +332,7 @@ Os testes rodam em um banco temporário, criado e apagado pelo Django a cada exe
 | **4 — Estoque** | Itens por unidade, entradas e saídas com transação, bloqueio de estoque negativo, alerta de estoque baixo e histórico |
 | **5 — Faturamento e manutenção** | Lançamentos com totais por período e por unidade; equipamentos e manutenções com status e custo; aviso automático de exclusão de unidades |
 | **6 — Dashboard e qualidade** | Indicadores do mês e painéis de alerta no dashboard; conferência dos dígitos verificadores de CPF e CNPJ; páginas de erro próprias; 45 testes novos |
+| **7 — Finalização** | Comando `carregar_exemplos`; telefones padronizados; menu destacando o módulo aberto; exportação do faturamento em CSV; documentação final e roteiro da apresentação; 32 testes novos |
 
 ---
 
@@ -367,7 +375,7 @@ cp .env.example .env              # Windows: copy .env.example .env
 
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py loaddata unidades clientes fornecedores funcionarios estoque faturamento manutencao
+python manage.py carregar_exemplos
 python manage.py runserver
 ```
 
@@ -380,7 +388,8 @@ Acesse `http://127.0.0.1:8000/` e entre com o usuário criado.
 | `python manage.py test` | Roda os testes automatizados |
 | `python manage.py makemigrations` | Gera migrations depois de alterar um model |
 | `python manage.py migrate` | Aplica as migrations no banco |
-| `python manage.py loaddata <nome>` | Carrega dados de exemplo |
+| `python manage.py carregar_exemplos` | Carrega os dados de exemplo dos sete módulos e mostra quantos registros há em cada tabela |
+| `python manage.py carregar_exemplos --so-resumo` | Só mostra quantos registros há em cada tabela, sem carregar nada |
 | `python manage.py dbshell` | Abre o terminal do PostgreSQL com os dados do `.env` |
 | `python manage.py runserver --insecure` | Com `DEBUG=False` no `.env`, mostra as páginas de erro próprias sem perder o CSS |
 
@@ -433,11 +442,16 @@ Para sair, digite `\q`. Outras consultas prontas, comentadas, estão em [`docs/c
 
 ---
 
-## 14. Próximos passos
+## 14. Possíveis evoluções
 
-| Sprint | Foco |
+O escopo planejado foi entregue. Ficam como ideias para uma continuação:
+
+| Ideia | O que acrescentaria |
 | --- | --- |
-| **7 — Finalização** | Ajustes visuais, correções, revisão da documentação e apresentação final |
+| Perfis de acesso | Atendente, padeiro e gerente vendo só os módulos de cada função |
+| Pedidos de clientes | Encomendas ligadas a clientes, com baixa automática no estoque |
+| Relatórios em PDF | Faturamento e manutenções por período, prontos para imprimir |
+| Publicação em servidor | Sistema acessível pela internet, com `DEBUG=False` e arquivos estáticos servidos pelo servidor web |
 
 ---
 
